@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intelligent Document Intelligence Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="navbar">
+    <div class="navbar-brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <path d="M9 15l2 2 4-4" />
+        </svg>
+      </div>
+      <div>
+        <h1>Intelligent Document Intelligence Agent</h1>
+        <p class="brand-subtitle">AI Extraction • Semantic Search • Document Q&amp;A</p>
+      </div>
+    </div>
+
+    <div class="navbar-actions">
+      <div id="engineBadge" class="engine-badge" title="Active AI and Vector Engine">
+        <span class="pulse-dot"></span>
+        <span id="engineText">Connecting...</span>
+      </div>
+      <button id="mobileChatToggle" class="btn btn-secondary mobile-only" type="button">
+        AI Chat
+      </button>
+      <button id="themeToggle" class="btn-icon" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+        <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <line x1="12" y1="1" x2="12" y2="3" />
+          <line x1="12" y1="21" x2="12" y2="23" />
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+          <line x1="1" y1="12" x2="3" y2="12" />
+          <line x1="21" y1="12" x2="23" y2="12" />
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Three-Column Dashboard -->
+  <div class="dashboard-layout">
+    <!-- Left Sidebar: Upload & Documents -->
+    <aside class="sidebar">
+      <section class="card upload-card">
+        <div class="card-header-row">
+          <h2>Upload Documents</h2>
+          <span class="hint-pill">PDF • DOCX • TXT</span>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload documents by clicking or dragging files here">
+          <input id="fileInput" type="file" accept=".pdf,.docx,.txt" multiple hidden />
+          <div class="drop-zone-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <p class="drop-title">Drag &amp; drop files here</p>
+          <p class="drop-subtitle">or <span class="link-accent">browse from computer</span></p>
+          <p class="drop-limit">Multiple files supported • Max <span id="maxSizeLabel">25</span> MB each</p>
+        </div>
+
+        <div id="uploadProgressBox" class="upload-progress hidden">
+          <div class="progress-label-row">
+            <span id="uploadProgressLabel">Uploading...</span>
+            <span id="uploadProgressPct">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="uploadProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card documents-card">
+        <div class="card-header-row">
+          <h2>Uploaded Documents</h2>
+          <span id="docCountBadge" class="count-badge">0</span>
+        </div>
+        <div id="documentList" class="document-list">
+          <div class="empty-list">No documents uploaded yet.</div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center Workspace: Analysis, Summaries, Extraction, Search, Text -->
+    <main class="workspace">
+      <!-- Empty State -->
+      <section id="emptyWorkspace" class="empty-workspace card">
+        <div class="empty-illustration">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2a7 7 0 0 1 7 7c0 2.38-1.19 4.47-3 5.74V17a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2v-2.26C6.19 13.47 5 11.38 5 9a7 7 0 0 1 7-7z" />
+            <line x1="9" y1="22" x2="15" y2="22" />
+          </svg>
+        </div>
+        <h2>Analyze Any Document with AI</h2>
+        <p>
+          Upload PDF, DOCX, or TXT files on the left to automatically extract text, generate
+          short &amp; detailed summaries, identify entities &amp; key facts, run semantic search,
+          and ask questions via the AI Chatbot.
+        </p>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <strong>Smart Summarization</strong>
+            <span>Executive &amp; detailed overviews</span>
+          </div>
+          <div class="feature-item">
+            <strong>Entity Extraction</strong>
+            <span>People, orgs, dates &amp; metrics</span>
+          </div>
+          <div class="feature-item">
+            <strong>FAISS Semantic Search</strong>
+            <span>Meaning-based passage retrieval</span>
+          </div>
+          <div class="feature-item">
+            <strong>Grounded AI Chatbot</strong>
+            <span>Answers cited by page number</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Active Document Workspace -->
+      <div id="activeWorkspace" class="active-workspace hidden">
+        <!-- Document Header -->
+        <section class="card doc-header-card">
+          <div class="doc-header-top">
+            <div class="doc-title-wrap">
+              <span id="activeFileBadge" class="type-badge">PDF</span>
+              <div>
+                <h2 id="activeDocTitle">Document Name</h2>
+                <div id="activeDocMeta" class="doc-meta-row"></div>
+              </div>
+            </div>
+            <div class="doc-header-actions">
+              <button id="deleteActiveBtn" class="btn btn-danger-outline" type="button">
+                Delete Document
+              </button>
+            </div>
+          </div>
+
+          <div id="processingBanner" class="processing-banner hidden">
+            <div class="progress-label-row">
+              <span id="processingMsg">Processing document...</span>
+              <span id="processingPct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="processingFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div id="errorBanner" class="error-banner hidden"></div>
+        </section>
+
+        <!-- Workspace Tabs -->
+        <nav class="tabs-bar" role="tablist">
+          <button class="tab-btn active" data-tab="summary" role="tab" aria-selected="true">Summary</button>
+          <button class="tab-btn" data-tab="extraction" role="tab">Extracted Info</button>
+          <button class="tab-btn" data-tab="analysis" role="tab">Analysis</button>
+          <button class="tab-btn" data-tab="search" role="tab">Semantic Search</button>
+          <button class="tab-btn" data-tab="text" role="tab">Extracted Text</button>
+        </nav>
+
+        <!-- Tab 1: Summaries -->
+        <section id="tab-summary" class="tab-panel active">
+          <div class="summary-grid">
+            <article class="card">
+              <div class="card-header-row">
+                <h3>Short Summary</h3>
+                <button class="btn btn-ghost copy-btn" data-copy-target="shortSummaryText" type="button">Copy</button>
+              </div>
+              <p id="shortSummaryText" class="readable-text"></p>
+            </article>
+
+            <article class="card">
+              <div class="card-header-row">
+                <h3>Main Topics &amp; Keywords</h3>
+              </div>
+              <div class="sub-block">
+                <span class="sub-label">Topics</span>
+                <div id="summaryTopicsChips" class="chip-group"></div>
+              </div>
+              <div class="sub-block">
+                <span class="sub-label">Keywords</span>
+                <div id="summaryKeywordsChips" class="chip-group"></div>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <div class="card-header-row">
+              <h3>Detailed Summary</h3>
+              <button class="btn btn-ghost copy-btn" data-copy-target="detailedSummaryText" type="button">Copy</button>
+            </div>
+            <div id="detailedSummaryText" class="readable-text multi-para"></div>
+          </article>
+        </section>
+
+        <!-- Tab 2: Extracted Information -->
+        <section id="tab-extraction" class="tab-panel">
+          <article class="card">
+            <h3>Document Metadata &amp; Overview</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <tbody>
+                  <tr><th>Document Title</th><td id="infoTitle">—</td></tr>
+                  <tr><th>Author</th><td id="infoAuthor">—</td></tr>
+                  <tr><th>Date</th><td id="infoDate">—</td></tr>
+                  <tr><th>Main Topics</th><td id="infoTopics">—</td></tr>
+                  <tr><th>Important Keywords</th><td id="infoKeywords">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <h3>Names &amp; Organizations</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Type</th>
+                      <th>Context / Mentions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="entitiesTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+
+            <article class="card">
+              <h3>Dates &amp; Key Numbers</h3>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Value</th>
+                      <th>Category</th>
+                      <th>Context</th>
+                    </tr>
+                  </thead>
+                  <tbody id="numbersTableBody"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+
+          <article class="card">
+            <h3>Key Facts &amp; Conclusions</h3>
+            <ul id="factsList" class="bullet-list"></ul>
+          </article>
+        </section>
+
+        <!-- Tab 3: Document Analysis -->
+        <section id="tab-analysis" class="tab-panel">
+          <div class="two-col-grid">
+            <article class="card">
+              <h3>Key Points</h3>
+              <ul id="analysisKeyPoints" class="bullet-list"></ul>
+            </article>
+
+            <article class="card">
+              <h3>Main Ideas</h3>
+              <ul id="analysisMainIdeas" class="bullet-list"></ul>
+            </article>
+
+            <article class="card">
+              <h3>Important Findings</h3>
+              <ul id="analysisFindings" class="bullet-list"></ul>
+            </article>
+
+            <article class="card">
+              <h3>Document Structure</h3>
+              <ol id="analysisStructure" class="numbered-list"></ol>
+            </article>
+          </div>
+
+          <div class="two-col-grid">
+            <article class="card">
+              <div class="card-header-row">
+                <h3>Advantages &amp; Disadvantages</h3>
+                <span id="prosConsBadge" class="hint-pill">Evaluated</span>
+              </div>
+              <div id="prosConsContainer"></div>
+            </article>
+
+            <article class="card">
+              <h3>Important Conclusions</h3>
+              <ul id="analysisConclusions" class="bullet-list"></ul>
+            </article>
+          </div>
+        </section>
+
+        <!-- Tab 4: Semantic Search -->
+        <section id="tab-search" class="tab-panel">
+          <article class="card">
+            <h3>Semantic Passage Search</h3>
+            <p class="muted-caption">
+              Search by concept or meaning rather than exact keyword matching using vector embeddings.
+            </p>
+            <form id="searchForm" class="search-form">
+              <input
+                id="searchInput"
+                type="text"
+                placeholder="Ask or describe what you are looking for (e.g., revenue growth, methodology, risks)..."
+                required
+              />
+              <select id="searchScope" aria-label="Search scope">
+                <option value="current">Current Document</option>
+                <option value="all">All Documents</option>
+              </select>
+              <select id="searchTopK" aria-label="Max results">
+                <option value="5">Top 5</option>
+                <option value="8">Top 8</option>
+                <option value="12">Top 12</option>
+              </select>
+              <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+            <div id="searchResults" class="search-results">
+              <div class="empty-list">Enter a query above to retrieve semantically matching passages.</div>
+            </div>
+          </article>
+        </section>
+
+        <!-- Tab 5: Extracted Text -->
+        <section id="tab-text" class="tab-panel">
+          <article class="card">
+            <div class="card-header-row wrap-row">
+              <h3>Extracted Document Text</h3>
+              <div class="text-controls">
+                <select id="pageFilterSelect" aria-label="Filter by page">
+                  <option value="all">All Pages</option>
+                </select>
+                <input id="textFilterInput" type="search" placeholder="Filter text..." />
+                <button class="btn btn-ghost copy-btn" data-copy-target="extractedTextViewer" type="button">Copy Text</button>
+              </div>
+            </div>
+            <div id="extractedTextViewer" class="text-viewer"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- Right Panel: Interactive Document AI Chatbot -->
+    <aside id="chatPanel" class="chat-panel card">
+      <div class="chat-header">
+        <div>
+          <h2>AI Document Chatbot</h2>
+          <p id="chatDocLabel" class="chat-subtitle">Select a document to start asking questions</p>
+        </div>
+        <button id="clearChatBtn" class="btn btn-ghost" type="button" title="Clear conversation">Clear</button>
+      </div>
+
+      <div id="starterPrompts" class="starter-prompts hidden">
+        <button class="starter-chip" type="button">What are the key findings?</button>
+        <button class="starter-chip" type="button">Summarize the main conclusions</button>
+        <button class="starter-chip" type="button">List key people, orgs, and dates</button>
+      </div>
+
+      <div id="chatMessages" class="chat-messages">
+        <div class="chat-empty">
+          Upload and select a processed document to ask questions, request clarifications, or explore follow-up topics.
+        </div>
+      </div>
+
+      <form id="chatForm" class="chat-input-bar">
+        <textarea
+          id="chatInput"
+          rows="2"
+          placeholder="Ask a question about the selected document..."
+          disabled
+        ></textarea>
+        <button id="chatSendBtn" class="btn btn-primary" type="submit" disabled>Send</button>
+      </form>
+    </aside>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
